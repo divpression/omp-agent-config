@@ -1,10 +1,10 @@
-# OMP Setup for All (`OMP-SETUP-FOR-ALL`)
+# omp-agent-config
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OMP Compatible](https://img.shields.io/badge/OMP-Agent%20Ready-blue.svg)](https://github.com/firdaus12p/OMP-SETUP-FOR-ALL)
-[![Pi Engine](https://img.shields.io/badge/Pi-Coding%20Agent-purple.svg)](https://github.com)
+[![OMP Compatible](https://img.shields.io/badge/OMP-Agent%20Ready-blue.svg)](https://github.com/firdaus12p/omp-agent-config)
+[![Herdr Multi-Agent Ready](https://img.shields.io/badge/Herdr-Orchestration%20Ready-success.svg)](https://herdr.dev)
 
-A battle-tested, production-ready global agent configuration and prompt architecture for **Oh My Pi (OMP)** and Pi-compatible AI coding agents.
+A battle-tested, production-ready global agent configuration, prompt architecture, and multi-agent workflow setup for **Oh My Pi (OMP)**, with native support for **Herdr** orchestration.
 
 This setup enforces **disciplined autonomy**, **strict data safety boundaries**, **Matt Pocock-aligned software principles**, and **token-economical execution workflows**.
 
@@ -15,22 +15,24 @@ This setup enforces **disciplined autonomy**, **strict data safety boundaries**,
 - [Core Philosophy](#-core-philosophy)
 - [Architecture & File Structure](#-architecture--file-structure)
 - [Prompt Hierarchy & Rules](#-prompt-hierarchy--rules)
+- [Herdr Multi-Agent Orchestration](#-herdr-multi-agent-orchestration)
 - [Custom Commands](#-custom-commands)
 - [Skills Ecosystem](#-skills-ecosystem)
 - [Extensions & Token Optimization](#-extensions--token-optimization)
 - [Security & Privacy Boundary](#-security--privacy-boundary)
 - [Installation & Quick Start](#-installation--quick-start)
 - [MCP Servers Configuration](#-mcp-servers-configuration)
+- [Engine Architecture Note](#-engine-architecture-note)
 - [License](#-license)
 
 ---
 
 ## 💡 Core Philosophy
 
-1. **Safety First, Explicit Boundaries**: AI agents should never push to remote branches, mutate production state, deploy code, or alter sensitive infrastructure without explicit, human-scoped authorization.
-2. **Matt Pocock Principles (Anti-Bloat & Lean Guidance)**: Avoid monolithic or fragile instructions. Project guidance files must be additive, cohesive, and preserve developer intent.
+1. **Safety First, Explicit Boundaries**: AI agents should never push to remote branches, mutate production state, deploy code, or alter sensitive infrastructure without explicit, human-scoped authorization (`RULES.md`).
+2. **Matt Pocock Principles (Anti-Bloat & Lean Guidance)**: Avoid monolithic or brittle instructions. Project guidance files must be additive, cohesive, and preserve developer intent.
 3. **Bilingual Workflow Separation**: 
-   - **Indonesian**: Used for human-facing replies, task discussions, and user reporting to maintain intuitive communication.
+   - **Indonesian**: Used for human-facing replies, task discussions, and user reporting to maintain intuitive collaboration.
    - **English**: Strictly enforced for code, comments, identifiers, git commit messages, and agent-to-agent worker prompts.
 4. **Token Economization**: Context windows are valuable. This configuration integrates shell command rewriting (`rtk`), token economizing plugins, and graph-augmented codebase lookups to minimize context wastage.
 
@@ -44,7 +46,8 @@ This setup enforces **disciplined autonomy**, **strict data safety boundaries**,
 ├── RULES.md                # Non-negotiable security, data safety & authorization boundaries
 ├── PERSONALITY.md          # Pragmatic, respectful, no-flattery colleague persona
 ├── APPEND_SYSTEM.md        # Runtime workflows, skill integrations & delegation policies
-├── config.example.yml      # Base OMP configuration template (model roles, memory, TUI)
+├── config.yml              # Base OMP configuration (model roles, memory, TUI)
+├── config.example.yml      # Base configuration template with detailed documentation
 ├── mcp.example.json        # MCP server integration templates (Supabase, GitHub, Context7)
 ├── vps.example.md          # Template for remote server safety (actual vps.md is untracked)
 ├── setup.sh                # Automated environment setup script
@@ -55,7 +58,7 @@ This setup enforces **disciplined autonomy**, **strict data safety boundaries**,
 ├── extensions/             # Agent runtime extensions
 │   ├── rtk.ts              # RTK bash command rewriting for token minimization
 │   ├── te-omp-config.ts    # TokenEconomizer integration
-│   └── herdr-omp-agent-state.ts # Herdr state synchronization
+│   └── herdr-omp-agent-state.ts # Herdr pane & session state synchronization
 ├── skills/                 # Agent domain capabilities & workflows
 │   ├── chrome-extensions/  # Manifest V3 extension engineering & store readiness
 │   ├── codebase-memory/    # Knowledge graph & structural impact analysis
@@ -100,6 +103,19 @@ Augments the system prompt with tool execution protocols:
 
 ---
 
+## 👥 Herdr Multi-Agent Orchestration
+
+This configuration includes built-in architecture for running multi-agent workflows using [Herdr](https://herdr.dev):
+
+1. **Live State Telemetry (`extensions/herdr-omp-agent-state.ts`)**:
+   Automatically detects the active Herdr pane and streams agent lifecycle events (busy, idle, streaming, waiting) over a local Unix domain socket.
+2. **Planning Phase (`skills/ticket-orchestrator`)**:
+   Analyzes requirements, maps dependency DAGs, assigns optimal models per task complexity, and generates an executable roadmap in `.ai/rencana-model-*.md`.
+3. **Execution Phase (`skills/ticket-runner`)**:
+   Spawns isolated worker processes via the Herdr CLI (`hc`), passes exact prompts in English, enforces verification gates, and collects results back to the orchestrator.
+
+---
+
 ## ⚡ Custom Commands
 
 | Command | Description |
@@ -126,12 +142,12 @@ Augments the system prompt with tool execution protocols:
 This repository is designed from the ground up for safe public distribution:
 - **No Private Server Details**: All hostnames, SSH keys, and IP addresses belong in `vps.md`, which is strictly excluded via `.gitignore`. A sanitized `vps.example.md` is provided as a reference.
 - **No Local Databases Tracked**: Local SQLite databases (`*.db`, `*.db-wal`, `*.db-shm`), session history, and Mnemopi memory banks are untracked.
-- **Zero Hardcoded Secrets**: Active `config.yml` and `mcp.json` files are ignored to prevent credential leakage.
+- **Zero Hardcoded Secrets**: Active `mcp.json` files and private keys are ignored to prevent credential leakage.
 
 To verify your local repository is clean at any time:
 ```bash
 git status -s
-git check-ignore -v vps.md config.yml mcp.json
+git check-ignore -v vps.md mcp.json
 ```
 
 ---
@@ -144,7 +160,7 @@ git check-ignore -v vps.md config.yml mcp.json
 [ -d ~/.omp/agent ] && mv ~/.omp/agent ~/.omp/agent.bak
 
 # Clone this repository
-git clone https://github.com/firdaus12p/OMP-SETUP-FOR-ALL.git ~/.omp/agent
+git clone https://github.com/firdaus12p/omp-agent-config.git ~/.omp/agent
 cd ~/.omp/agent
 ```
 
@@ -154,7 +170,7 @@ chmod +x setup.sh
 ./setup.sh
 ```
 The script will:
-- Initialize `config.yml` from `config.example.yml`.
+- Check existing `config.yml` or initialize one from `config.example.yml`.
 - Initialize `mcp.json` from `mcp.example.json`.
 - Fetch the Google Chrome Modern Web Guidance corpus into `resources/`.
 - Ensure all skill symlinks are correctly established.
@@ -185,6 +201,13 @@ This setup includes first-class support for the following Model Context Protocol
 | **GitHub** | Repository, issue, PR, and GitHub Actions integration. |
 | **Supabase** | Database migrations, advisors, schema inspections, and edge functions. |
 | **Playwright** | Headless browser testing and web interaction. |
+
+---
+
+## ⚙️ Engine Architecture Note
+
+**What is the connection between OMP and Pi?**  
+Oh My Pi (OMP) is built on top of the open-source **Pi Coding Agent core engine** (`@earendil-works/pi-coding-agent`). This means all TypeScript extensions in `extensions/` and modular skills in `skills/` follow the Pi package architecture, while OMP provides the rich interactive Terminal User Interface (TUI), session manager, and execution harness. *(Note: This is software architecture and is unrelated to Raspberry Pi single-board hardware).*
 
 ---
 
