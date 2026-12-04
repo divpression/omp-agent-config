@@ -1,0 +1,97 @@
+# Example global configuration for Oh My Pi (OMP)
+# Copy this file to config.yml and customize to your environment:
+#   cp config.example.yml config.yml
+
+setupVersion: 3
+
+# Default model configuration
+# Format: <provider>/<model-name>:<effort-level>
+# Example: github-copilot/gemini-3.8-flash-1m:high, anthropic/claude-3-7-sonnet, openai/gpt-4o
+modelRoles:
+  default: github-copilot/gemini-3.8-flash-1m:high
+
+# Security & Secrets management
+secrets:
+  enabled: on
+
+# Memory backend configuration (mnemopi provides long-term persistent memory)
+memory:
+  backend: mnemopi
+
+# Subagent and task configuration
+task:
+  isolation:
+    enabled: true
+  showResolvedModelBadge: true
+  enableLsp: true
+
+# Symbol preset for TUI indicators (nerd, unicode, ascii)
+symbolPreset: nerd
+
+# UI & Display options
+display:
+  showTokenUsage: true
+  showTurnTime: false
+
+composer:
+  tokenRate: false
+
+# Bash tool safety
+bash:
+  gitGuard: true
+
+# Language Server Protocol (LSP) diagnostics
+lsp:
+  diagnosticsOnEdit: true
+
+# Thinking block & notification options
+defaultThinkingLevel: auto
+hideThinkingBlock: false
+statusLine:
+  compactThinkingLevel: false
+  segmentOptions:
+    model:
+      showThinkingLevel: true
+
+error:
+  notify: "on"
+completion:
+  notify: "on"
+ask:
+  notify: "on"
+
+# Providers configuration
+enabledProviders:
+  - cursor
+  # - anthropic
+  # - openai
+  # - github-copilot
+
+providers:
+  anthropic:
+    serverSideFallback: false
+
+retry:
+  maxRetries: 5
+
+astGrep:
+  enabled: false
+
+security:
+  enabled: false
+
+github:
+  enabled: false
+
+generate_image:
+  enabled: true
+
+dev:
+  autoqaConsent: granted
+
+codexResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+
+update:
+  auto: false

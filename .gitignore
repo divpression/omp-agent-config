@@ -1,0 +1,66 @@
+# ==============================================================================
+# Security & Privacy (DO NOT COMMIT)
+# ==============================================================================
+# Private server & infrastructure configurations
+vps.md
+*.vps.md
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+secret-placeholder.key
+
+# Active local configurations containing personal tokens or custom paths
+config.yml
+config.yml.lock
+mcp.json
+
+# ==============================================================================
+# Databases & Local Agent State
+# ==============================================================================
+*.db
+*.db-wal
+*.db-shm
+*.db.lock
+*.db.sync.lock
+*.sqlite
+*.sqlite3
+
+# Agent memory banks & vector stores
+memories/
+
+# Session records, transcripts & chat logs
+sessions/
+terminal-sessions/
+
+# Temporary caches, precompiled binaries & blobs
+cache/
+blobs/
+predict/
+backups/
+
+# Runtime locks & version tracking
+*.lock
+*.lock.os
+*.log
+last-changelog-version
+codex-client-version.json
+foreign-config-reviewed
+
+# Upstream resources & local dependencies
+resources/
+.pi/
+node_modules/
+__pycache__/
+*.pyc
+
+# OS generated files
+.DS_Store
+Thumbs.db
