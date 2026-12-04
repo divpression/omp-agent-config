@@ -14,4 +14,4 @@
 # Delegation
 
 - Give delegated workers the verified project root, scope, applicable instructions, required skills, acceptance criteria, approval boundaries, resource budget, required verification, workflow exceptions, and Indonesian reporting language. Do not rely on instruction inheritance. Keep concurrent edit scopes isolated where necessary and verify worker findings.
-- For ticket execution, follow `ticket-runner`. Use its approved Herdr launch, coordination, verification, integration, and cleanup procedure.
+- For ticket execution, use the owner's selected route: a single, independently executable ticket may use the project's verified implementation workflow directly in an interactive OMP session; coordinated or delegated Herdr execution must use `ticket-runner` and its approved launch, coordination, verification, integration, and cleanup procedure. In either route, validate prerequisites and the working root, preserve user changes, and honor workflow, approval, resource, review, and verification gates. A roadmap or worker prompt is not authorization.

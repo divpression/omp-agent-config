@@ -5,7 +5,7 @@ description: "Plan project tickets, stories, or epics by resolving dependencies,
 
 # Ticket Orchestrator
 
-Produce an evidence-based execution roadmap for the active project. This skill owns planning, model selection, dependency ordering, and execution recommendations. Ticket Runner owns execution and verification.
+Produce an evidence-based execution roadmap for the active project. This skill owns planning, model selection, dependency ordering, and execution recommendations. Execution and verification follow the selected workflow: use its verified implementation skill directly, or Ticket Runner for approved Herdr orchestration.
 
 Write plans and user-facing communication in Indonesian. Write executable worker prompts entirely in English.
 
@@ -84,6 +84,8 @@ Build a dependency map from ticket requirements and relevant codebase evidence.
 
 Default to one active implementation worker. Recommend parallel execution only when its expected benefit justifies coordination and resource costs.
 
+For an independently executable ticket, offer direct interactive execution with the verified implementation skill when allowed by applicable instructions, or Ticket Runner when the owner wants coordinated Herdr execution. "Standalone" describes dependencies, not a required launcher. Do not require a parent agent in a direct session.
+
 For parallel work, plan separate Git worktrees or another explicitly approved isolation mechanism, including integration order and verification. Worktree isolation does not remove logical dependencies.
 
 Respect the concurrency limits in `RULES.md`. Preserve every ticket's acceptance criteria and required workflow checkpoints.
@@ -122,11 +124,15 @@ For every planned step, include:
 - Expected edit surfaces, isolation requirements, conflict risks, and integration order.
 - Acceptance criteria and required intermediate and final verification.
 - Required approval gates and unresolved permissions.
-- One complete English worker prompt for the execution boundary.
+- One complete English implementation prompt usable directly with the verified skill or as Ticket Runner worker instructions.
 
 Keep model and reasoning settings in step metadata, not inside the worker prompt.
 
 The worker prompt must identify the ticket sources, specifications, applicable project rules, required skills, agreed decisions, scope, acceptance criteria, verification, and reporting language. Use verified paths and commands. Do not duplicate entire skill bodies.
+
+The prompt must not assume a parent agent, approved worktree, baseline SHA, or permission that has not been verified. In direct use, instruct the agent to inspect the execution root and prerequisites before edits and, if blocked, present read-only evidence and ask the owner via OMP questions (or chat if unavailable) for a scoped decision or approval. Arrange execution from the approved root only after the gate passes. In Ticket Runner use, let its preflight supply verified launch details. Never trade away baseline safeguards, workflow reviews and commits, or resource and cost gates for convenience.
+
+Check that the implementation skill's review/commit sequence is compatible with the review skill's diff semantics. If not, record the conflict and ask the owner for an explicit execution-only decision; do not silently reorder steps or modify installed skills. Approval of a sequence is not approval of any specific commit.
 
 ### Conflict and integration notes
 
@@ -141,8 +147,8 @@ Identify the next ready step or the exact blocker that prevents execution.
 - Confirm that every unfinished in-scope ticket appears in the roadmap.
 - Do not mark planned work as implemented or completed.
 - Report the roadmap path, status summary, recommended next action, model, and reasoning level in Indonesian.
-- Include an immediate copy-paste prompt only when useful; do not repeat the entire roadmap in chat.
-- Hand execution requests to Ticket Runner.
+- Include a copy-paste implementation prompt only when it safely handles unresolved prerequisites as interactive preflight; label it as preflight-only until edits are authorized. Do not require a nonexistent parent or imply that the roadmap grants execution approval.
+- On execution requests, follow the owner's chosen route when allowed by applicable instructions: the direct verified implementation skill for a standalone ticket or Ticket Runner for approved Herdr execution. When a material decision or approval is unresolved, show the evidence and ask a focused OMP question (or ask in chat if unavailable) before proceeding; never silently launch or mutate state.
 - When new evidence changes dependencies, requirements, availability, or status, update only the affected plan sections within the authorized scope.
 - Preserve completed work and verification evidence. Do not rewrite unrelated decisions.
 - If the roadmap cannot be saved, report the limitation and obtain an appropriate writable destination or permission to provide it in chat.
