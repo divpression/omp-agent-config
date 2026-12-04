@@ -1,218 +1,188 @@
 # omp-agent-config
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OMP Compatible](https://img.shields.io/badge/OMP-Agent%20Ready-blue.svg)](https://github.com/firdaus12p/omp-agent-config)
-[![Herdr Multi-Agent Ready](https://img.shields.io/badge/Herdr-Orchestration%20Ready-success.svg)](https://herdr.dev)
+Global agent instructions, safety boundaries, custom slash commands, and multi-agent orchestration for Oh My Pi (OMP) and Herdr.
 
-A battle-tested, production-ready global agent configuration, prompt architecture, and multi-agent workflow setup for **Oh My Pi (OMP)**, with native support for **Herdr** orchestration.
+Three custom commands cover repository audits and onboarding:
 
-This setup enforces **disciplined autonomy**, **strict data safety boundaries**, **Matt Pocock-aligned software principles**, and **token-economical execution workflows**.
+- `/init` inspects a repository and drafts or enriches a root `AGENTS.md` following Matt Pocock principles, preserving existing instructions without overwriting.
+- `/codebase-audit` scans a codebase for shallow wrapper modules, duplicate UI components, and redundant helper logic using structural graph discovery.
+- `/modern-web-audit` evaluates frontend markup and styles against Google Chrome's Modern Web Guidance, identifying legacy JavaScript patterns that can be replaced by native web platform features.
 
----
+Four core files govern agent behavior, security constraints, and execution flow:
 
-## 📑 Table of Contents
+- `RULES.md` sets non-negotiable boundaries on authorization, data safety, host protection, and verification integrity.
+- `AGENTS.md` establishes human ownership over technical decisions, scopes of work, and bilingual communication rules.
+- `PERSONALITY.md` enforces a direct, outcome-first colleague persona free of sycophancy, excessive reassurance, and decorative formatting.
+- `APPEND_SYSTEM.md` integrates runtime tool policies, frontend guidance retrieval, and worker delegation protocols.
 
-- [Core Philosophy](#-core-philosophy)
-- [Architecture & File Structure](#-architecture--file-structure)
-- [Prompt Hierarchy & Rules](#-prompt-hierarchy--rules)
-- [Herdr Multi-Agent Orchestration](#-herdr-multi-agent-orchestration)
-- [Custom Commands](#-custom-commands)
-- [Skills Ecosystem](#-skills-ecosystem)
-- [Extensions & Token Optimization](#-extensions--token-optimization)
-- [Security & Privacy Boundary](#-security--privacy-boundary)
-- [Installation & Quick Start](#-installation--quick-start)
-- [MCP Servers Configuration](#-mcp-servers-configuration)
-- [Engine Architecture Note](#-engine-architecture-note)
-- [License](#-license)
+## The Core Rules: What Gets Blocked
 
----
+`RULES.md` serves as a machine-checked constitution for agent actions. The agent cannot waive these boundaries on its own.
 
-## 💡 Core Philosophy
+| Action Category | Blocked Without Prior Human Approval | Permitted Autonomously |
+| :--- | :--- | :--- |
+| **Git & GitHub** | `git push`, branch deletion, PR creation/merge, issue mutations | Local branch creation, status checks, diff inspections, local staging/committing within scope |
+| **Infrastructure** | Connecting to remote servers, running deployment scripts, applying migrations | Reading local deploy manifests, validating configuration syntax |
+| **Data & Files** | Deleting databases, clearing `.env` files, overwriting SSH keys | Scoped source edits, removing dead code made obsolete by the task |
+| **Verification** | Disabling tests, dropping assertions, suppressing linter errors, bypassing hooks | Running test files that touch the changed code, adding tests for edge cases |
+| **Privilege** | Invoking `sudo` or unattended root escalation | Invoking `pkexec` with an absolute path after displaying the password dialog prompt |
+| **Subagents** | Spawning more than two active delegated agents or concurrent test runners | Up to two isolated worker agents running serially or under resource caps |
 
-1. **Safety First, Explicit Boundaries**: AI agents should never push to remote branches, mutate production state, deploy code, or alter sensitive infrastructure without explicit, human-scoped authorization (`RULES.md`).
-2. **Matt Pocock Principles (Anti-Bloat & Lean Guidance)**: Avoid monolithic or brittle instructions. Project guidance files must be additive, cohesive, and preserve developer intent.
-3. **Bilingual Workflow Separation**: 
-   - **Indonesian**: Used for human-facing replies, task discussions, and user reporting to maintain intuitive collaboration.
-   - **English**: Strictly enforced for code, comments, identifiers, git commit messages, and agent-to-agent worker prompts.
-4. **Token Economization**: Context windows are valuable. This configuration integrates shell command rewriting (`rtk`), token economizing plugins, and graph-augmented codebase lookups to minimize context wastage.
+## Commands
 
----
+### `/init [scope]`
 
-## 📂 Architecture & File Structure
+Inspects the repository root, package manifests, and active development commands, then drafts additions for `AGENTS.md`.
 
-```text
-~/.omp/agent/
-├── AGENTS.md               # Global user persona, communication standards & scope boundaries
-├── RULES.md                # Non-negotiable security, data safety & authorization boundaries
-├── PERSONALITY.md          # Pragmatic, respectful, no-flattery colleague persona
-├── APPEND_SYSTEM.md        # Runtime workflows, skill integrations & delegation policies
-├── config.yml              # Base OMP configuration (model roles, memory, TUI)
-├── config.example.yml      # Base configuration template with detailed documentation
-├── mcp.example.json        # MCP server integration templates (Supabase, GitHub, Context7)
-├── vps.example.md          # Template for remote server safety (actual vps.md is untracked)
-├── setup.sh                # Automated environment setup script
-├── commands/               # Custom slash commands
-│   ├── init.md             # /init - Intelligent repository onboarding & AGENTS.md generation
-│   ├── codebase-audit.md   # /codebase-audit - Architectural and duplication audits
-│   └── modern-web-audit.md # /modern-web-audit - Google Chrome modern web audits
-├── extensions/             # Agent runtime extensions
-│   ├── rtk.ts              # RTK bash command rewriting for token minimization
-│   ├── te-omp-config.ts    # TokenEconomizer integration
-│   └── herdr-omp-agent-state.ts # Herdr pane & session state synchronization
-├── skills/                 # Agent domain capabilities & workflows
-│   ├── chrome-extensions/  # Manifest V3 extension engineering & store readiness
-│   ├── codebase-memory/    # Knowledge graph & structural impact analysis
-│   ├── deploy/             # Staging & production deployment safety gates
-│   ├── modern-web-guidance # Upstream Google Chrome modern web guidance (symlinked)
-│   ├── ponytail-debt/      # Technical debt ledger reporter
-│   ├── ponytail-help/      # Lean senior engineering quick reference
-│   ├── project-agents/     # Safe Matt Pocock-compatible AGENTS.md manager
-│   ├── ticket-orchestrator/ # Dependency resolution & execution planning
-│   └── ticket-runner/      # Worker execution via Herdr
-└── .gitignore              # Strict exclusion for credentials, DBs, and runtime state
+- Preserves existing sections managed by external tools or Matt Pocock workflows (`## Agent skills`, `Issue tracker`, `Domain docs`).
+- Inserts verified stack commands, local patterns, and domain constraints into repository-level instructions.
+- Refuses to write through symlinks or create competing instruction files when `CLAUDE.md` is present.
+- Shows the proposed diff and waits for approval before touching the disk.
+
+### `/codebase-audit [target]`
+
+Performs a read-only structural audit of the project or target directory.
+
+- Uses `codebase-memory` (or fallback source search) to trace call graphs and symbol references.
+- Flags **shallow modules**: thin wrappers or pass-through utilities that increase navigation friction without reducing caller complexity.
+- Flags **duplicate UI components**: overlapping modals, buttons, or form controls with identical responsibilities.
+- Flags **utility duplication**: copy-pasted formatters, validators, and math routines across routes.
+- Outputs findings grouped into three priority tiers with concrete reproduction locations and deletion/merge recommendations.
+
+### `/modern-web-audit [target]`
+
+Audits client-side HTML, CSS, and JavaScript using the local Google Chrome Modern Web Guidance corpus.
+
+- Checks custom modal/dialog scripts against native `<dialog>` and the Popover API.
+- Checks layout hacks against CSS Subgrid, Container Queries (`@container`), `:has()`, and `light-dark()`.
+- Checks custom validation scripts against `:user-invalid` and native form controls.
+- Runs locally with `DISABLE_TELEMETRY=1`. Does not alter files during audit runs.
+
+## Multi-Agent Workflows with Herdr
+
+This repository provides an out-of-the-box pipeline for multi-agent coordination between OMP and [Herdr](https://herdr.dev):
+
+```
+                        +----------------------+
+                        | ticket-orchestrator  |
+                        | (Roadmap & Planning) |
+                        +----------+-----------+
+                                   |
+                  Generates .ai/rencana-model-*.md
+                                   |
+                                   v
+                        +----------------------+
+                        |    ticket-runner     |
+                        | (Execution & Verify) |
+                        +----------+-----------+
+                                   |
+                    Spawns workers via Herdr CLI (hc)
+                                   |
+                                   v
++----------------------------------+----------------------------------+
+| Worker 1: Isolated Git Worktree  | Worker 2: Isolated Git Worktree  |
+| Telemetry: herdr-omp-agent-state | Telemetry: herdr-omp-agent-state |
++----------------------------------+----------------------------------+
 ```
 
----
+1. **Telemetry sync (`extensions/herdr-omp-agent-state.ts`)**: Connects each OMP session to the Herdr IPC socket (`HERDR_SOCKET_PATH`), streaming real-time agent lifecycle states (idle, busy, streaming) to the corresponding Herdr terminal pane.
+2. **Roadmap planning (`skills/ticket-orchestrator`)**: Reads project tickets, resolves dependency order, selects appropriate AI models per task complexity, and drafts an execution roadmap.
+3. **Worker dispatch (`skills/ticket-runner`)**: Consumes the roadmap, launches isolated worker agents in dedicated worktrees via `hc`, verifies implementation against acceptance criteria, and enforces clean joins.
 
-## 🛡️ Prompt Hierarchy & Rules
+## Skills Catalog
 
-### 1. `AGENTS.md`
-Defines the working relationship between the user and the agent:
-- The human developer retains ownership over all technical and architectural decisions.
-- Establishes the bilingual standard: Indonesian for conversation, English for codebase artifacts.
-- Enforces evidence-based recommendations grounded in actual repository code.
+| Skill | Purpose | Key References / Tools |
+| :--- | :--- | :--- |
+| `ticket-orchestrator` | Task sequencing, dependency resolution, and model selection | Generates roadmap in `.ai/` |
+| `ticket-runner` | Execution of approved tickets in isolated worktrees | Herdr CLI (`hc`), git worktrees |
+| `codebase-memory` | Structural code knowledge graph for impact analysis | Calls/callees, blast radius, Cypher queries |
+| `chrome-extensions` | Manifest V3 extension engineering and Web Store readiness | CSP sandbox, permissions audit, listing templates |
+| `modern-web-guidance` | Google Chrome modern web platform recommendations | Local `modern-web.mjs`, guides corpus |
+| `deploy` | Staging and production release management | Pre-flight verification, SSH/systemd rollback |
+| `project-agents` | Additive repository instructions manager | Reconciles Matt Pocock and custom setups |
+| `ponytail-debt` | Technical debt ledger for deferred shortcuts | Scans `shortcut:` and `ponytail:` comments |
+| `ponytail-help` | Quick reference for minimal-diff engineering | Lite, full, and ultra modes |
 
-### 2. `RULES.md`
-Strict, non-waivable safety gates:
-- **Authorization**: Mandatory approval required prior to any `git push`, PR mutations, cloud deployments, data deletion, or production migrations.
-- **Verification Integrity**: Prohibits disabling tests, weakening assertions, or bypassing lint checks to fake a passing state.
-- **Resource Constraints**: Concurrency caps for local test workers and delegated subagents.
-- **Host Safety**: Dedicated precautions for remote server operations and privileged host actions.
+## Extensions & Token Optimization
 
-### 3. `PERSONALITY.md`
-Establishes an effective colleague persona:
-- Direct, constructive, and free of sycophantic flattery.
-- Leads with outcomes and answers first, followed by technical reasoning.
-- Uncompromising on engineering correctness and practical impact.
+Context window space is directly preserved through two runtime extensions:
 
-### 4. `APPEND_SYSTEM.md`
-Augments the system prompt with tool execution protocols:
-- Mandatory consultation of **Modern Web Guidance** for frontend HTML/CSS/JS work.
-- Structural discovery via **Codebase Memory** prior to introducing new components.
-- Standardized worker delegation rules for ticket-based workflows.
+- **`extensions/rtk.ts`**: Automatically intercepts Bash tool calls and routes supported commands through `rtk rewrite`. Compresses verbose terminal outputs (such as `git status`, test runs, or directory listings) before injecting them into the context window. Requires `rtk >= 0.23.0`.
+- **`extensions/te-omp-config.ts`**: Configures TokenEconomizer runtime parameters (`TOKENECONOMIZER_HOME`, `TE_MICROSKILLS=envfacts`).
 
----
+## Bilingual Communication Protocol
 
-## 👥 Herdr Multi-Agent Orchestration
+The agent strictly divides languages by role to maintain clear communication while preventing code contamination:
 
-This configuration includes built-in architecture for running multi-agent workflows using [Herdr](https://herdr.dev):
+- **Human-Agent Dialogue**: Indonesian is used for chat messages, task explanations, decision requests, ticket roadmaps, and audit reports.
+- **Codebase Artifacts**: English is strictly required for code identifiers, comments, tests, git commit messages, and agent-to-agent worker prompts.
+- **Decision Requests**: Material trade-offs must be stated before asking for a choice, with the recommended option explicitly tagged as `(Rekomendasi)`.
 
-1. **Live State Telemetry (`extensions/herdr-omp-agent-state.ts`)**:
-   Automatically detects the active Herdr pane and streams agent lifecycle events (busy, idle, streaming, waiting) over a local Unix domain socket.
-2. **Planning Phase (`skills/ticket-orchestrator`)**:
-   Analyzes requirements, maps dependency DAGs, assigns optimal models per task complexity, and generates an executable roadmap in `.ai/rencana-model-*.md`.
-3. **Execution Phase (`skills/ticket-runner`)**:
-   Spawns isolated worker processes via the Herdr CLI (`hc`), passes exact prompts in English, enforces verification gates, and collects results back to the orchestrator.
+## What Gets Protected: The Boundary Model
 
----
+This repository is structured so that private infrastructure details and local session histories never reach GitHub:
 
-## ⚡ Custom Commands
+- **`vps.md`**: Contains private server IP addresses, SSH credentials, and deploy paths. Strictly ignored by `.gitignore`. A sanitized `vps.example.md` is provided as a schema template.
+- **`mcp.json`**: May contain proprietary MCP server paths or active third-party API keys. Ignored by `.gitignore`. A sanitized `mcp.example.json` provides the public reference.
+- **Local Databases & Memories**: `*.db`, SQLite WAL files, Mnemopi memory banks (`memories/`), and session transcripts (`sessions/`) are excluded from tracking.
+- **`config.yml`**: Tracks base model preferences and UI options. Sensitive secrets are kept in environment variables or external credential stores.
 
-| Command | Description |
-| :--- | :--- |
-| `/init [scope]` | Inspects the current repository and safely generates or enriches a root `AGENTS.md` without overriding existing Matt Pocock setups or clobbering existing developer rules. |
-| `/codebase-audit [target]` | Performs a read-only architectural audit to detect shallow modules, duplicate UI components, and repetitive helper routines. |
-| `/modern-web-audit [target]` | Audits web UI against official Google Chrome web-platform standards (e.g. native `<dialog>`, Popover API, Container Queries, `:has()`, `:user-invalid`). |
-
----
-
-## 🧩 Skills Ecosystem
-
-- **`ticket-orchestrator`**: Ingests user specifications or tickets, resolves dependencies, matches tasks with optimal AI models, and produces an actionable roadmap.
-- **`ticket-runner`**: Executes planned roadmap items in isolated worker sessions through Herdr (`hc`), enforcing verification gates.
-- **`codebase-memory`**: Interfaces with a knowledge graph MCP to map symbol dependencies, call chains, and transitive blast radius before making widespread changes.
-- **`chrome-extensions`**: Complete guide and verification suite for Chrome Extension Manifest V3, CSP, sandbox boundaries, and Chrome Web Store review guidelines.
-- **`deploy`**: Guides releases to staging or production with pre-flight checks, rollback readiness, and explicit sign-off gates.
-- **`ponytail-*`**: Encourages lean, minimal-diff solutions that eliminate unnecessary abstractions.
-
----
-
-## 🔒 Security & Privacy Boundary
-
-This repository is designed from the ground up for safe public distribution:
-- **No Private Server Details**: All hostnames, SSH keys, and IP addresses belong in `vps.md`, which is strictly excluded via `.gitignore`. A sanitized `vps.example.md` is provided as a reference.
-- **No Local Databases Tracked**: Local SQLite databases (`*.db`, `*.db-wal`, `*.db-shm`), session history, and Mnemopi memory banks are untracked.
-- **Zero Hardcoded Secrets**: Active `mcp.json` files and private keys are ignored to prevent credential leakage.
-
-To verify your local repository is clean at any time:
+Verify ignore status locally:
 ```bash
-git status -s
-git check-ignore -v vps.md mcp.json
+git check-ignore -v vps.md mcp.json agent.db sessions/ memories/
 ```
 
----
+## Installation
 
-## 🚀 Installation & Quick Start
+### 1. Clone into OMP Agent Directory
 
-### 1. Clone to your OMP Agent Directory
 ```bash
-# Backup existing setup if present
+# Backup existing agent directory if present
 [ -d ~/.omp/agent ] && mv ~/.omp/agent ~/.omp/agent.bak
 
-# Clone this repository
+# Clone repository
 git clone https://github.com/firdaus12p/omp-agent-config.git ~/.omp/agent
 cd ~/.omp/agent
 ```
 
-### 2. Run the Environment Initializer
+### 2. Run Initializer
+
 ```bash
 chmod +x setup.sh
 ./setup.sh
 ```
-The script will:
-- Check existing `config.yml` or initialize one from `config.example.yml`.
-- Initialize `mcp.json` from `mcp.example.json`.
-- Fetch the Google Chrome Modern Web Guidance corpus into `resources/`.
-- Ensure all skill symlinks are correctly established.
 
-### 3. Configure Your Environment
-1. **Model & API Configuration**: Edit `config.yml` to choose your default model and providers:
+The script verifies local prerequisites, creates default configuration files if missing, fetches the upstream Modern Web Guidance corpus into `resources/`, and links the required skill symlinks.
+
+### 3. Configure Local Credentials
+
+1. **Model Preferences**: Adjust `config.yml` to specify your preferred AI model roles:
    ```yaml
    modelRoles:
      default: github-copilot/gemini-3.8-flash-1m:high
    ```
-2. **MCP Integration**: Edit `mcp.json` and insert your personal API keys (GitHub, Context7, Supabase, etc.).
-3. **(Optional) Server Inventory**: If using remote deployments, copy `vps.example.md` to `vps.md` and adjust permissions:
+2. **MCP Servers**: Copy `mcp.example.json` to `mcp.json` (if not done by `setup.sh`) and add personal API keys:
+   ```json
+   {
+     "mcpServers": {
+       "context7": {
+         "command": "npx",
+         "args": ["@upstash/context7-mcp@1.0.31"],
+         "env": { "CONTEXT7_API_KEY": "YOUR_KEY" }
+       }
+     }
+   }
+   ```
+3. **Remote Servers (Optional)**: If using `deploy`, copy `vps.example.md` to `vps.md` and set strict file permissions:
    ```bash
    cp vps.example.md vps.md
    chmod 600 vps.md
    ```
 
----
+## Architecture Note
 
-## 🔌 MCP Servers Configuration
+Oh My Pi (OMP) is built on top of the **Pi Coding Agent core engine** (`@earendil-works/pi-coding-agent`). Extensions in `extensions/` and skills in `skills/` conform to the Pi package specification and load directly inside OMP's interactive TUI environment.
 
-This setup includes first-class support for the following Model Context Protocol (MCP) servers (see `mcp.example.json`):
+## License
 
-| Server | Purpose |
-| :--- | :--- |
-| **Codebase Memory** | Code graph exploration, symbol callers/callees, and impact analysis. |
-| **Context7** | Live, up-to-date documentation retrieval for external libraries. |
-| **GitHub** | Repository, issue, PR, and GitHub Actions integration. |
-| **Supabase** | Database migrations, advisors, schema inspections, and edge functions. |
-| **Playwright** | Headless browser testing and web interaction. |
-
----
-
-## ⚙️ Engine Architecture Note
-
-**What is the connection between OMP and Pi?**  
-Oh My Pi (OMP) is built on top of the open-source **Pi Coding Agent core engine** (`@earendil-works/pi-coding-agent`). This means all TypeScript extensions in `extensions/` and modular skills in `skills/` follow the Pi package architecture, while OMP provides the rich interactive Terminal User Interface (TUI), session manager, and execution harness. *(Note: This is software architecture and is unrelated to Raspberry Pi single-board hardware).*
-
----
-
-## 📄 License
-
-This repository is distributed under the open-source **MIT License**. See [LICENSE](LICENSE) for details.
-
-Developed and maintained with care by [firdaus12p](https://github.com/firdaus12p).
+MIT License. See [LICENSE](LICENSE) for details.
