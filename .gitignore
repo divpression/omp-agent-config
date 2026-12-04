@@ -18,7 +18,6 @@ vps.md
 secret-placeholder.key
 
 # Active local configurations containing personal tokens or custom paths
-config.yml
 config.yml.lock
 mcp.json
 

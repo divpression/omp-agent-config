@@ -1,0 +1,56 @@
+setupVersion: 3
+modelRoles: { default: github-copilot/gemini-3.8-flash-1m:high }
+secrets:
+  enabled: on
+memory:
+  backend: mnemopi
+task:
+  isolation:
+    enabled: true
+  showResolvedModelBadge: true
+  enableLsp: true
+symbolPreset: nerd
+composer:
+  tokenRate: false
+display:
+  showTokenUsage: true
+  showTurnTime: false
+retry:
+  maxRetries: 5
+bash:
+  gitGuard: true
+lsp:
+  diagnosticsOnEdit: true
+error:
+  notify: "on"
+astGrep:
+  enabled: false
+security:
+  enabled: false
+github:
+  enabled: false
+generate_image:
+  enabled: true
+hideThinkingBlock: false
+enabledProviders:
+  - cursor
+statusLine:
+  compactThinkingLevel: false
+  segmentOptions:
+    model:
+      showThinkingLevel: true
+defaultThinkingLevel: auto
+dev:
+  autoqaConsent: granted
+codexResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+completion:
+  notify: "on"
+ask:
+  notify: "on"
+providers:
+  anthropic:
+    serverSideFallback: false
+update:
+  auto: false
