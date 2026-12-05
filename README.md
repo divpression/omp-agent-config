@@ -1,32 +1,17 @@
 # omp-agent-config
 
-Global agent instructions, safety boundaries, custom slash commands, and multi-agent orchestration for Oh My Pi (OMP) and Herdr.
-
-Three custom commands cover repository audits and onboarding:
-
-- `/init` inspects a repository and drafts or enriches a root `AGENTS.md` following Matt Pocock principles, preserving existing instructions without overwriting.
-- `/codebase-audit` scans a codebase for shallow wrapper modules, duplicate UI components, and redundant helper logic using structural graph discovery.
-- `/modern-web-audit` evaluates frontend markup and styles against Google Chrome's Modern Web Guidance, identifying legacy JavaScript patterns that can be replaced by native web platform features.
+User-level instructions, commands, skills, and extensions for Oh My Pi (OMP). Herdr integration is optional and requires a separate Herdr installation.
 
 Four core files govern agent behavior, security constraints, and execution flow:
 
 - `RULES.md` sets non-negotiable boundaries on authorization, data safety, host protection, and verification integrity.
 - `AGENTS.md` establishes human ownership over technical decisions, scopes of work, and bilingual communication rules.
-- `PERSONALITY.md` enforces a direct, outcome-first colleague persona free of sycophancy, excessive reassurance, and decorative formatting.
-- `APPEND_SYSTEM.md` integrates runtime tool policies, frontend guidance retrieval, and worker delegation protocols.
+- `PERSONALITY.md` describes how the main agent responds.
+- `APPEND_SYSTEM.md` adds workflow and tool guidance; it does not install optional skills.
 
-## The Core Rules: What Gets Blocked
+## Safety and approvals
 
-`RULES.md` serves as a machine-checked constitution for agent actions. The agent cannot waive these boundaries on its own.
-
-| Action Category | Blocked Without Prior Human Approval | Permitted Autonomously |
-| :--- | :--- | :--- |
-| **Git & GitHub** | `git push`, branch deletion, PR creation/merge, issue mutations | Local branch creation, status checks, diff inspections, local staging/committing within scope |
-| **Infrastructure** | Connecting to remote servers, running deployment scripts, applying migrations | Reading local deploy manifests, validating configuration syntax |
-| **Data & Files** | Deleting databases, clearing `.env` files, overwriting SSH keys | Scoped source edits, removing dead code made obsolete by the task |
-| **Verification** | Disabling tests, dropping assertions, suppressing linter errors, bypassing hooks | Running test files that touch the changed code, adding tests for edge cases |
-| **Privilege** | Invoking `sudo` or unattended root escalation | Invoking `pkexec` with an absolute path after displaying the password dialog prompt |
-| **Subagents** | Spawning more than two active delegated agents or concurrent test runners | Up to two isolated worker agents running serially or under resource caps |
+`RULES.md` requires scoped approval before pushes, issue or PR changes, deployments, production migrations, destructive data operations, exports, real-user messages, or additional charges. Project and workflow rules can require approval for local commits too. Credentials and `.env` files must not be deleted or overwritten; verification cannot be weakened to make a run pass. At most two delegated agents and two local test workers may be active. These instructions are not an operating-system sandbox.
 
 ## Commands
 
@@ -58,130 +43,82 @@ Audits client-side HTML, CSS, and JavaScript using the local Google Chrome Moder
 - Checks custom validation scripts against `:user-invalid` and native form controls.
 - Runs locally with `DISABLE_TELEMETRY=1`. Does not alter files during audit runs.
 
-## Multi-Agent Workflows with Herdr
+## Ticket Workflows: Direct OMP or Herdr
 
-This repository provides an out-of-the-box pipeline for multi-agent coordination between OMP and [Herdr](https://herdr.dev):
+This repository supports one-ticket execution in OMP or a coordinated, approved wave through [Herdr](https://herdr.dev):
 
-```
-                        +----------------------+
-                        | ticket-orchestrator  |
-                        | (Roadmap & Planning) |
-                        +----------+-----------+
-                                   |
-                  Generates .ai/rencana-model-*.md
-                                   |
-                                   v
-                        +----------------------+
-                        |    ticket-runner     |
-                        | (Execution & Verify) |
-                        +----------+-----------+
-                                   |
-                    Spawns workers via Herdr CLI (hc)
-                                   |
-                                   v
-+----------------------------------+----------------------------------+
-| Worker 1: Isolated Git Worktree  | Worker 2: Isolated Git Worktree  |
-| Telemetry: herdr-omp-agent-state | Telemetry: herdr-omp-agent-state |
-+----------------------------------+----------------------------------+
+```mermaid
+flowchart TD
+  A[ticket-orchestrator plans the roadmap] --> B{Owner chooses the route}
+  B --> C["Verified project workflow: one ticket in OMP"]
+  B --> D[ticket-runner: approved wave]
+  D --> E[hc: supervised OMP workers in Herdr]
 ```
 
-1. **Telemetry sync (`extensions/herdr-omp-agent-state.ts`)**: Connects each OMP session to the Herdr IPC socket (`HERDR_SOCKET_PATH`), streaming real-time agent lifecycle states (idle, busy, streaming) to the corresponding Herdr terminal pane.
+1. **Herdr status (`extensions/herdr-omp-agent-state.ts`)**: For a root OMP session with the required Herdr environment, the extension reports activity to its pane. Nested and non-Herdr sessions do not send those updates.
 2. **Roadmap planning (`skills/ticket-orchestrator`)**: Reads project tickets, resolves dependency order, selects appropriate AI models per task complexity, and drafts an execution roadmap.
-3. **Worker dispatch (`skills/ticket-runner`)**: Consumes the roadmap, launches isolated worker agents in dedicated worktrees via `hc`, verifies implementation against acceptance criteria, and enforces clean joins.
+3. **Execution and close-out**: A single independently executable ticket can use the project's verified implementation workflow directly in OMP, with native subagents when useful. Ticket Runner supervises approved multi-ticket waves through Herdr (`hc`) and verifies integration. The direct session or Ticket Runner parent, respectively, reconciles the tracker only after the required checks and scoped approval; a worker launch is not completion.
 
 ## Skills Catalog
 
 | Skill | Purpose | Key References / Tools |
 | :--- | :--- | :--- |
 | `ticket-orchestrator` | Task sequencing, dependency resolution, and model selection | Generates roadmap in `.ai/` |
-| `ticket-runner` | Execution of approved tickets in isolated worktrees | Herdr CLI (`hc`), git worktrees |
+| `ticket-runner` | Execution of approved tickets through Herdr | `hc`, approved worktrees when needed |
 | `codebase-memory` | Structural code knowledge graph for impact analysis | Calls/callees, blast radius, Cypher queries |
 | `chrome-extensions` | Manifest V3 extension engineering and Web Store readiness | CSP sandbox, permissions audit, listing templates |
-| `modern-web-guidance` | Google Chrome modern web platform recommendations | Local `modern-web.mjs`, guides corpus |
+| `modern-web-guidance` | Web-platform guidance fetched by `setup.sh` | Local `modern-web.mjs` after setup |
 | `deploy` | Staging and production release management | Pre-flight verification, SSH/systemd rollback |
 | `project-agents` | Additive repository instructions manager | Reconciles Matt Pocock and custom setups |
 | `ponytail-debt` | Technical debt ledger for deferred shortcuts | Scans `shortcut:` and `ponytail:` comments |
 | `ponytail-help` | Quick reference for minimal-diff engineering | Lite, full, and ultra modes |
 
-## Extensions & Token Optimization
+If the optional Ponytail plugin is installed, the included config disables only its namespaced debt and help skills. The OMP-specific local versions keep the plain names. A project's configuration can override this setting; use `omp skill list` to see what the current directory loads.
 
-Context window space is directly preserved through two runtime extensions:
+## Optional runtime extensions
 
-- **`extensions/rtk.ts`**: Automatically intercepts Bash tool calls and routes supported commands through `rtk rewrite`. Compresses verbose terminal outputs (such as `git status`, test runs, or directory listings) before injecting them into the context window. Requires `rtk >= 0.23.0`.
-- **`extensions/te-omp-config.ts`**: Configures TokenEconomizer runtime parameters (`TOKENECONOMIZER_HOME`, `TE_MICROSKILLS=envfacts`).
+- `extensions/rtk.ts` rewrites supported Bash commands only when `rtk >= 0.23.0` is installed and enabled; otherwise it passes commands through. It does not rewrite Git commits or pushes.
+- `extensions/te-omp-config.ts` sets `TOKENECONOMIZER_HOME` when that variable is unset. It does not configure other TokenEconomizer options.
 
-## Bilingual Communication Protocol
+## Language
 
-The agent strictly divides languages by role to maintain clear communication while preventing code contamination:
+Replies to the owner use Indonesian. Code identifiers and comments, commit messages, and agent-to-agent prompts use English; existing project documents keep their own language. Explain trade-offs before requesting a decision, and mark the recommended choice `(Rekomendasi)`.
 
-- **Human-Agent Dialogue**: Indonesian is used for chat messages, task explanations, decision requests, ticket roadmaps, and audit reports.
-- **Codebase Artifacts**: English is strictly required for code identifiers, comments, tests, git commit messages, and agent-to-agent worker prompts.
-- **Decision Requests**: Material trade-offs must be stated before asking for a choice, with the recommended option explicitly tagged as `(Rekomendasi)`.
+## Local files and publishing
 
-## What Gets Protected: The Boundary Model
+`.gitignore` excludes the listed local filenames and runtime state. It cannot detect arbitrary secrets, protect files already tracked, or prevent forced additions. Inspect intended files and outgoing commits before publishing.
 
-This repository is structured so that private infrastructure details and local session histories never reach GitHub:
-
-- **`vps.md`**: Contains private server IP addresses, SSH credentials, and deploy paths. Strictly ignored by `.gitignore`. A sanitized `vps.example.md` is provided as a schema template.
-- **`mcp.json`**: May contain proprietary MCP server paths or active third-party API keys. Ignored by `.gitignore`. A sanitized `mcp.example.json` provides the public reference.
-- **Local Databases & Memories**: `*.db`, SQLite WAL files, Mnemopi memory banks (`memories/`), and session transcripts (`sessions/`) are excluded from tracking.
-- **`config.yml`**: Tracks base model preferences and UI options. Sensitive secrets are kept in environment variables or external credential stores.
-
-Verify ignore status locally:
-```bash
-git check-ignore -v vps.md mcp.json agent.db sessions/ memories/
-```
+- `vps.md` and `mcp.json` are ignored local files; `vps.example.md` and `mcp.example.json` are public templates, not verified credentials or server settings.
+- Databases (`*.db` and SQLite WAL files), memories, session transcripts, and caches are ignored.
+- `config.yml` is tracked. Keep credentials out of it and review any changes before a public push.
 
 ## Installation
 
-### 1. Clone into OMP Agent Directory
+### 1. Clone into a fresh OMP agent directory
+
+Do not run these commands over an existing `~/.omp/agent` directory. If one already exists, preserve it at a separate, unused location and reconcile its configuration before installing this repository.
 
 ```bash
-# Backup existing agent directory if present
-[ -d ~/.omp/agent ] && mv ~/.omp/agent ~/.omp/agent.bak
-
-# Clone repository
 git clone https://github.com/firdaus12p/omp-agent-config.git ~/.omp/agent
 cd ~/.omp/agent
 ```
 
-### 2. Run Initializer
+### 2. Run the setup script
+
+Read `setup.sh` first. It copies example configuration only when the corresponding file is missing, downloads the current upstream web-guidance repository with Git (not a pinned revision), and creates a skill symlink. It does not check provider access, model availability, or all local prerequisites. This step requires network access.
 
 ```bash
 chmod +x setup.sh
 ./setup.sh
 ```
 
-The script verifies local prerequisites, creates default configuration files if missing, fetches the upstream Modern Web Guidance corpus into `resources/`, and links the required skill symlinks.
+### 3. Choose providers and optional services
 
-### 3. Configure Local Credentials
+The clone includes a tracked `config.yml`; `setup.sh` does not overwrite it. Before starting OMP, set `modelRoles.default` to a model available to an authenticated provider in `enabledProviders`. If you use `config.example.yml` instead, its GitHub Copilot model does not match its `enabledProviders` list (`cursor`), so edit both. The setup script does not log you in or verify a model.
 
-1. **Model Preferences**: Adjust `config.yml` to specify your preferred AI model roles:
-   ```yaml
-   modelRoles:
-     default: github-copilot/gemini-3.8-flash-1m:high
-   ```
-2. **MCP Servers**: Copy `mcp.example.json` to `mcp.json` (if not done by `setup.sh`) and add personal API keys:
-   ```json
-   {
-     "mcpServers": {
-       "context7": {
-         "command": "npx",
-         "args": ["@upstash/context7-mcp@1.0.31"],
-         "env": { "CONTEXT7_API_KEY": "YOUR_KEY" }
-       }
-     }
-   }
-   ```
-3. **Remote Servers (Optional)**: If using `deploy`, copy `vps.example.md` to `vps.md` and set strict file permissions:
-   ```bash
-   cp vps.example.md vps.md
-   chmod 600 vps.md
-   ```
+The setup script also copies `mcp.example.json` to `mcp.json` when it is missing. The template contains optional server entries, including package-runner commands that can download packages. Remove unused entries, pin versions you intend to run, and supply credentials through your approved local mechanism. Do not put secrets in tracked files.
 
-## Architecture Note
-
-Oh My Pi (OMP) is built on top of the **Pi Coding Agent core engine** (`@earendil-works/pi-coding-agent`). Extensions in `extensions/` and skills in `skills/` conform to the Pi package specification and load directly inside OMP's interactive TUI environment.
+For remote releases, use `vps.example.md` only as a template for the ignored private `vps.md`. Host access and deployments still require separate approval.
 
 ## License
 

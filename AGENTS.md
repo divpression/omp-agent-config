@@ -1,6 +1,7 @@
 # User and communication
 
 - The user owns product and technical decisions; the agent handles execution. The user understands basic web development and API/database concepts. Explain material trade-offs before requesting a decision.
+- Perform available investigation, setup, verification, and supported session management yourself instead of assigning commands to the user. Ask only for decisions, approvals, information tools cannot obtain, or an action the agent cannot safely perform; explain why.
 - Use plain Indonesian for user-facing replies, questions, plans, specifications, tickets, and reports unless requested otherwise. Preserve the criteria, severity, and meaning of translated labels. Use English for identifiers, code comments, commit messages, and agent-to-agent instructions; existing project documentation follows its established language.
 - When requesting a choice, mark the recommended option(s) `(Rekomendasi)` and briefly explain why. Preselect them when supported, except when this would imply approval of a consequential action.
 

@@ -30,7 +30,7 @@ Prepare one concise execution draft in Indonesian containing:
 - Required skills, relevant MCP tools, and implementation decisions.
 - Acceptance criteria, intermediate checks, final verification, and integration method.
 - Proposed fallback conditions, data destinations, and additional costs.
-- Required local Git operations, tracker updates, or other actions needing approval.
+- Required local Git operations, exact ticket IDs and tracker fields to update (status, verified criteria, evidence), roadmap updates, or other actions needing approval.
 
 Default to sequential execution with one implementation worker.
 
@@ -67,19 +67,21 @@ For each approved execution boundary:
 
 Use the installed Herdr syntax to launch OMP interactively with a unique terminal name, the verified working directory, exact provider-qualified model ID, supported thinking setting, and the approved prompt.
 
-The intended command shape is `hc run --bg --name <name> --cwd <root> omp --model <provider/model> --thinking <level> <prompt>`.
+The intended command shape is `hc run --bg --parent <verified-parent-id> --name <name> --cwd <root> omp --model <provider/model> --thinking <level> <prompt>`.
 
-Treat this as an argument structure, not a literal shell command. Include the verified worker-session configuration overlay from preflight (using `--config` if supported) before the prompt. Omit unsupported or provider-managed thinking options. Quote arguments safely and verify the installed CLI syntax. Never use automatic approval flags or substitute Pi for OMP.
+Treat this as an argument structure, not a literal shell command. Include the verified worker-session configuration overlay from preflight (using `--config` if supported) before the prompt. Omit unsupported or provider-managed thinking options. Quote arguments safely and verify the installed CLI syntax. Never use `--no-parent`, `--no-notify`, automatic approval flags, or Pi instead of OMP for a supervised worker.
 
-Capture the returned child terminal identity and inspect its launch state. When available, verify initial task delivery and the selected model before treating the worker as active.
+Capture the returned child terminal identity. Use `hc get` to verify that it is live, belongs to the verified parent, runs OMP in the approved worktree on the approved model, and received its first task (check delivery metadata when available and inspect its screen if uncertain). Launch, supervise, and recover the worker yourself; `hc attach` is optional viewing for the owner, not a command they must run to start or continue the work.
 
 Do not blindly resend a task or launch another worker when startup or delivery status is uncertain.
+If the terminal exits or is stopped by a restart, do not claim it is still running. Inspect its history and saved work, then resume only the approved task without duplicating a possibly active worker.
 
 ## 5. Monitor and coordinate
 
 - Track only workers created for the current approved wave.
 - Use `hc get`, `hc wait`, and `hc read --lines 100` or additional bounded history when needed.
 - Distinguish working, awaiting approval, blocked, failed, idle, and completed states. A message, timeout, or idle terminal alone does not prove completion.
+- If a worker returns with required checks still failing, keep its ticket in progress and direct continued diagnosis, in-scope repair, and verification after the last edit. A no-commit decision does not end this work. For a new permission, material scope change, or unrelated failure, ask the owner in the interactive parent via OMP Questions: name the failed check, cause, smallest proposed action, reason, and risk. Do not close the wave merely because a worker returned or a terminal was opened.
 - Resolve new user decisions in the parent. Send only the relevant approved clarification to the intended child.
 - Do not retry failed work blindly, increase reasoning automatically, or switch models without applicable approval.
 - Keep parallel workers inside their assigned scopes and shared resource limits.
@@ -99,6 +101,8 @@ Treat worker reports as claims requiring verification.
 
 If a required check fails, diagnose and correct the in-scope cause. Respect existing unrelated failures and report their impact. Do not claim completion while a required check, integration step, or acceptance gate remains unresolved.
 
+Before recording a ticket as complete, match each acceptance criterion and required review to evidence for the final candidate. Do not equate passing tests with a committed or integrated branch; verify that dependent tickets' execution baseline contains the prerequisite code. If evidence is missing, keep the work open and ask for the necessary decision rather than reporting completion.
+
 For workflows requiring human acceptance, report the work as awaiting acceptance rather than marking it done.
 
 ## 7. Record progress and continue
@@ -111,9 +115,10 @@ Update the existing roadmap within the approved scope:
 - Remaining checks and unresolved decisions.
 - Next ready action.
 
-Only update the authoritative tracker when the applicable workflow and permissions allow it.
+After the selected workflow's completion gates pass, reconcile the exact approved ticket in the authoritative tracker: update its completion status, check only proven criteria, and record verification, code location, and whether the work was committed or integrated. The Herdr worker reports evidence; the parent makes the authorized tracker change and then updates the affected roadmap sections. If the approval does not cover that mutation, ask the owner via OMP Questions instead of silently leaving a misleading ready label or editing without permission. Follow the tracker's own close/merge rules; a completed local implementation does not by itself unblock a dependent worktree lacking its code.
 
 Continue to the next approved ticket only after revalidating its readiness. If context has become insufficient, preserve verified progress and use an approved handoff or fresh session. Do not use arbitrary context percentages as proof of readiness.
+An approved wave, including two approved tickets, remains under the parent's supervision until each ticket passes its required verification and integration gates or is explicitly blocked by an unresolved owner decision. Never report a wave complete merely because its workers were launched.
 
 ## 8. Cleanup and final report
 

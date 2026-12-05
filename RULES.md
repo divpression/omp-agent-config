@@ -17,5 +17,5 @@
 
 # Host and server safety
 
-- Before server work, read `~/.omp/agent/vps.md` if not already loaded. If unavailable, stop affected server actions. Follow the `deploy` skill for release procedures and its additional approval gates.
+- Before server work, read `~/.omp/agent/vps.md` if not already loaded. If unavailable, stop affected server actions. For releases, follow the verified applicable release procedure and all of its approval, target-isolation, health-check, and recovery gates; stop release actions if that procedure is unavailable.
 - For local privileged operations, use `pkexec` with an absolute executable path, not `sudo`. Explain the action and password dialog before invocation; keep authentication outside chat. Start with read-only checks and perform approved mutations separately against exact targets. Do not repeat an operation that is still running. Stop on authentication failure; do not switch to `sudo`.

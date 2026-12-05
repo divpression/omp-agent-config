@@ -1,4 +1,7 @@
 setupVersion: 3
+disabledExtensions:
+  - "skill:ponytail/ponytail-debt"
+  - "skill:ponytail/ponytail-help"
 modelRoles: { default: github-copilot/gemini-3.8-flash-1m:high }
 secrets:
   enabled: on

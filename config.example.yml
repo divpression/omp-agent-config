@@ -4,6 +4,11 @@
 
 setupVersion: 3
 
+# Keep the OMP-specific versions when the separate Ponytail plugin is installed.
+disabledExtensions:
+  - "skill:ponytail/ponytail-debt"
+  - "skill:ponytail/ponytail-help"
+
 # Default model configuration
 # Format: <provider>/<model-name>:<effort-level>
 # Example: github-copilot/gemini-3.8-flash-1m:high, anthropic/claude-3-7-sonnet, openai/gpt-4o
