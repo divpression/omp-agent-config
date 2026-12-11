@@ -12,7 +12,7 @@
 
 # Resource limits
 
-- Allow at most two active delegated agents across the coordinated task, including native task agents, eval agents, workpools, external workers, and Herdr sessions. Recursive delegation is prohibited. Do not bypass the limit by switching delegation mechanisms.
+- Share the global `task.maxConcurrency` budget across all active delegated workers in the coordinated task: native task agents, eval agents, individual workpool workers, and external workers. At most two of those workers may run via `hc`/Herdr. Honor stricter limits. Reserve capacity before launching or waking a worker; do not launch if occupancy is unknown. No recursive delegation or switching mechanisms to evade either limit.
 - Allow at most two concurrent local test workers in total, including the parent and all delegated agents. Disable watch mode; use supported concurrency controls or run serially.
 
 # Host and server safety

@@ -4,8 +4,9 @@
 
 setupVersion: 3
 
-# Keep the OMP-specific versions when the separate Ponytail plugin is installed.
+# Let the Ponytail mode supply its base rules; keep the local debt and help skills.
 disabledExtensions:
+  - "skill:ponytail"
   - "skill:ponytail/ponytail-debt"
   - "skill:ponytail/ponytail-help"
 
@@ -25,6 +26,7 @@ memory:
 
 # Subagent and task configuration
 task:
+  maxConcurrency: 10
   isolation:
     enabled: true
   showResolvedModelBadge: true

@@ -53,5 +53,5 @@ fi
 echo -e "\n${BOLD}${GREEN}=== Initialization Complete! ===${RESET}"
 echo -e "Next steps:"
 echo -e "  1. Review and adjust ${BOLD}config.yml${RESET} for your AI model and providers."
-echo -e "  2. Review ${BOLD}mcp.json${RESET} to configure MCP servers (Supabase, GitHub, Context7, etc.)."
+echo -e "  2. Review ${BOLD}mcp.json${RESET} to configure your MCP servers."
 echo -e "  3. Start ${BOLD}omp${RESET} in any project repository to use this agent setup.\n"

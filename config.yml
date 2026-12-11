@@ -1,5 +1,6 @@
 setupVersion: 3
 disabledExtensions:
+  - "skill:ponytail"
   - "skill:ponytail/ponytail-debt"
   - "skill:ponytail/ponytail-help"
 modelRoles: { default: github-copilot/gemini-3.8-flash-1m:high }
@@ -8,10 +9,12 @@ secrets:
 memory:
   backend: mnemopi
 task:
+  maxConcurrency: 10
   isolation:
     enabled: true
   showResolvedModelBadge: true
   enableLsp: true
+  workerThreads: 2
 symbolPreset: nerd
 composer:
   tokenRate: false
