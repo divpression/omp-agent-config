@@ -38,6 +38,7 @@ memories/
 # Session records, transcripts & chat logs
 sessions/
 terminal-sessions/
+custom-session-files/
 
 # Temporary caches, precompiled binaries & blobs
 cache/

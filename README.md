@@ -11,7 +11,7 @@ Four core files govern agent behavior, security constraints, and execution flow:
 
 ## Safety and approvals
 
-`RULES.md` requires scoped approval before pushes, issue or PR changes, deployments, production migrations, destructive data operations, exports, real-user messages, or additional charges. Project and workflow rules can require approval for local commits too. Credentials and `.env` files must not be deleted or overwritten; verification cannot be weakened to make a run pass. At most two delegated agents and two local test workers may be active. These instructions are not an operating-system sandbox.
+`RULES.md` requires scoped approval before pushes, issue or PR changes, deployments, production migrations, destructive data operations, exports, real-user messages, or additional charges. Project and workflow rules can require approval for local commits too. Credentials and `.env` files must not be deleted or overwritten; verification cannot be weakened to make a run pass. Delegated workers share the global `task.maxConcurrency` budget; Herdr workers count toward it and also have a smaller cap in `RULES.md`. Local test workers have a separate limit. These instructions are not an operating-system sandbox.
 
 ## Commands
 
@@ -43,28 +43,27 @@ Audits client-side HTML, CSS, and JavaScript using the local Google Chrome Moder
 - Checks custom validation scripts against `:user-invalid` and native form controls.
 - Runs locally with `DISABLE_TELEMETRY=1`. Does not alter files during audit runs.
 
-## Ticket Workflows: Direct OMP or Herdr
+## Ticket Workflows and Herdr Integration
 
-This repository supports one-ticket execution in OMP or a coordinated, approved wave through [Herdr](https://herdr.dev):
+This repository supports direct ticket execution in OMP alongside native [Herdr](https://herdr.dev) integration:
 
 ```mermaid
 flowchart TD
-  A[ticket-orchestrator plans the roadmap] --> B{Owner chooses the route}
-  B --> C["Verified project workflow: one ticket in OMP"]
-  B --> D[ticket-runner: approved wave]
-  D --> E[hc: supervised OMP workers in Herdr]
+  A[ticket-orchestrator plans the roadmap] --> B["Direct execution in OMP"]
+  B --> C["Project implementation workflow (e.g. BMAD, GSD, TDD)"]
 ```
 
 1. **Herdr status (`extensions/herdr-omp-agent-state.ts`)**: For a root OMP session with the required Herdr environment, the extension reports activity to its pane. Nested and non-Herdr sessions do not send those updates.
-2. **Roadmap planning (`skills/ticket-orchestrator`)**: Reads project tickets, resolves dependency order, selects appropriate AI models per task complexity, and drafts an execution roadmap.
-3. **Execution and close-out**: A single independently executable ticket can use the project's verified implementation workflow directly in OMP, with native subagents when useful. Ticket Runner supervises approved multi-ticket waves through Herdr (`hc`) and verifies integration. The direct session or Ticket Runner parent, respectively, reconciles the tracker only after the required checks and scoped approval; a worker launch is not completion.
-
+2. **Herdr skills (`skills/herdr` & `skills/herdr-core`)**: Provides official command guidance for controlling the Herdr terminal multiplexer layout (`herdr`) and managing sub-agents or background processes (`hc`).
+3. **Roadmap planning (`skills/ticket-orchestrator`)**: Reads project tickets, resolves dependency order, selects appropriate AI models per task complexity, and drafts an execution roadmap.
+4. **Execution and close-out**: Tickets use the project's verified implementation workflow directly in OMP, with native subagents when useful. The direct interactive session reconciles the tracker only after the required checks and scoped approval.
 ## Skills Catalog
 
 | Skill | Purpose | Key References / Tools |
 | :--- | :--- | :--- |
 | `ticket-orchestrator` | Task sequencing, dependency resolution, and model selection | Generates roadmap in `.ai/` |
-| `ticket-runner` | Execution of approved tickets through Herdr | `hc`, approved worktrees when needed |
+| `herdr` | Control Herdr multiplexer layout, tabs, and panes | `herdr` CLI |
+| `herdr-core` | Run sub-agents, background workers, and terminals | `hc` CLI |
 | `codebase-memory` | Structural code knowledge graph for impact analysis | Calls/callees, blast radius, Cypher queries |
 | `chrome-extensions` | Manifest V3 extension engineering and Web Store readiness | CSP sandbox, permissions audit, listing templates |
 | `modern-web-guidance` | Web-platform guidance fetched by `setup.sh` | Local `modern-web.mjs` after setup |
@@ -73,7 +72,7 @@ flowchart TD
 | `ponytail-debt` | Technical debt ledger for deferred shortcuts | Scans `shortcut:` and `ponytail:` comments |
 | `ponytail-help` | Quick reference for minimal-diff engineering | Lite, full, and ultra modes |
 
-If the optional Ponytail plugin is installed, the included config disables only its namespaced debt and help skills. The OMP-specific local versions keep the plain names. A project's configuration can override this setting; use `omp skill list` to see what the current directory loads.
+When the optional Ponytail plugin is installed, use `/ponytail` to select its mode. The extension supplies the base rules, so the included config disables the separate `skill:ponytail` entry to avoid loading them twice. Review, audit, and gain stay available; the namespaced debt and help copies are disabled in favor of the local versions. A project can override `disabledExtensions`; use `omp skill list` to check what the current directory loads.
 
 ## Optional runtime extensions
 
